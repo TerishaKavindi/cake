@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bear Cake with Candle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            position: relative;
+            text-align: center;
+        }
+
+        .cake-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .cake-image {
+            width: 400px;
+            height: auto;
+            display: block;
+        }
+
+        .candle-container {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .candle-container:hover {
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        .candle {
+            width: 20px;
+            height: 80px;
+            background: linear-gradient(to right, #ff6b6b, #ee5a6f);
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .candle::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 10px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        .candle::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -2px;
+            right: -2px;
+            height: 8px;
+            background: #ff8787;
+            border-radius: 50%;
+        }
+
+        .flame {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 35px;
+            background: radial-gradient(ellipse at center, #fff 0%, #ffeb3b 20%, #ff9800 60%, #ff5722 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            filter: blur(1px);
+        }
+
+        .flame.blown-out {
+            opacity: 0;
+        }
+
+        .flame::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 20px;
+            background: radial-gradient(ellipse at center, #fff 0%, #ffeb3b 40%, transparent 70%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flicker 0.2s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% {
+                transform: translateX(-50%) scale(1) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-50%) scale(0.95) translateY(-2px);
+                opacity: 0.9;
+            }
+        }
+
+        .smoke {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 0;
+            opacity: 0;
+        }
+
+        .smoke.active {
+            animation: smoke-rise 2s ease-out forwards;
+        }
+
+        @keyframes smoke-rise {
+            0% {
+                height: 0;
+                opacity: 0;
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                opacity: 0.6;
+            }
+            100% {
+                height: 80px;
+                opacity: 0;
+                transform: translateX(-50%) translateY(-60px);
+                filter: blur(8px);
+            }
+        }
+
+        .smoke-particle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(150, 150, 150, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .message {
+            margin-top: 30px;
+            font-size: 20px;
+            color: #333;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+
+        .reset-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .reset-btn.show {
+            display: inline-block;
+        }
+
+        .reset-btn:hover {
+            background: #ee5a6f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .instruction {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="instruction">Tap the flame and let the wish fly!!✨</div>
+        <div class="cake-container">
+            <img src="cake.jpeg" alt="Bear Cake" class="cake-image">
+            <div class="candle-container" id="candleContainer">
+                <div class="flame" id="flame"></div>
+                <div class="smoke" id="smoke">
+                    <div class="smoke-particle"></div>
+                </div>
+                <div class="candle"></div>
+            </div>
+        </div>
+        <div class="message" id="message">✨Candle is out.. but my love is still burning for you!!❤️</div>
+        <button class="reset-btn" id="resetBtn">Light it again</button>
+    </div>
+
+    <script>
+        const candleContainer = document.getElementById('candleContainer');
+        const flame = document.getElementById('flame');
+        const smoke = document.getElementById('smoke');
+        const message = document.getElementById('message');
+        const resetBtn = document.getElementById('resetBtn');
+        let isLit = true;
+
+        candleContainer.addEventListener('click', function() {
+            if (isLit) {
+                blowOutCandle();
+            }
+        });
+
+        resetBtn.addEventListener('click', function() {
+            lightCandle();
+        });
+
+        function blowOutCandle() {
+            isLit = false;
+            
+            // Hide flame
+            flame.classList.add('blown-out');
+            
+            // Show smoke
+            smoke.classList.add('active');
+            
+            // Show message
+            setTimeout(() => {
+                message.textContent = '✨Candle is out.. but my love is still burning for you!!❤️';
+                message.classList.add('show');
+            }, 300);
+            
+            // Show reset button
+            setTimeout(() => {
+                resetBtn.classList.add('show');
+            }, 1000);
+            
+            // Remove smoke animation after it completes
+            setTimeout(() => {
+                smoke.classList.remove('active');
+            }, 2000);
+        }
+
+        function lightCandle() {
+            isLit = true;
+            
+            // Show flame
+            flame.classList.remove('blown-out');
+            
+            // Hide message and button
+            message.classList.remove('show');
+            resetBtn.classList.remove('show');
+            
+            // Reset smoke
+            smoke.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
